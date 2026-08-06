@@ -79,49 +79,49 @@ Designed with production-oriented architecture focusing on:
 
 ## 🖥 Enterprise Dashboard
 
-Shows the complete AI Operations Dashboard including live monitoring, system health, latency tracking, and realtime modules.
-
-![Dashboard Overview](assets/dashboard-overview.png)
-
----
-
-## 🎙 Live Voice Intelligence
-
-Grounded Voice Intelligence with enterprise dashboard, latency monitoring, realtime voice status, and knowledge retrieval.
-
-![Voice Dashboard](assets/voice-dashboard.png)
+<p align="center">
+  <img src="./assets/dashboard-overview.png" width="100%">
+</p>
 
 ---
 
-## ⚡ Live Insights & Realtime Nudges
+## 🎙 Voice Intelligence Dashboard
 
-Displays transcript feed, realtime AI nudges, performance metrics, multilingual personas, and live signal monitoring.
+<p align="center">
+  <img src="./assets/voice-dashboard.png" width="100%">
+</p>
 
-![Realtime Insights](assets/realtime-insights.png)
+---
+
+## ⚡ Realtime AI Insights
+
+<p align="center">
+  <img src="./assets/realtime-insights.png" width="100%">
+</p>
 
 ---
 
 ## 📚 Knowledge Base & RAG Inspector
 
-Search the policy corpus, retrieve grounded responses with source attribution, confidence scores, and benchmark verification.
-
-![Knowledge Base](assets/rag-inspector.png)
+<p align="center">
+  <img src="./assets/rag-inspector.png" width="100%">
+</p>
 
 ---
 
-## 🔗 API Documentation
+## 📊 Retrieval Benchmark Matrix
 
-Swagger/OpenAPI documentation exposing REST endpoints for health monitoring and grounded RAG retrieval.
-
-![Swagger API](assets/swagger-api.png)
+<p align="center">
+  <img src="./assets/benchmark-matrix.png" width="100%">
+</p>
 
 ---
 
 ## 🧪 Grounded RAG Response
 
-Verified grounded retrieval with confidence scores, metadata, source tracking, and safe fallback support.
-
-![Grounded Response](assets/rag-response.png)
+<p align="center">
+  <img src="./assets/rag-response.png" width="100%">
+</p>
 
 ---
 
