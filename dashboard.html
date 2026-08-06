@@ -1,0 +1,2533 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Darwix AI Assessment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --bg-2: #171717;
+      --sidebar: #111111;
+      --card: #1f1f1f;
+      --code: #2b2b2b;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.12);
+      --primary: #10a37f;
+      --primary-2: #18c38c;
+      --text: #ffffff;
+      --secondary: #b4b4b4;
+      --muted: #8e8e8e;
+      --danger: #f43f5e;
+      --warning: #f59e0b;
+      --info: #06b6d4;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.32);
+      --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.24);
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --radius-pill: 999px;
+      --page-max: 1440px;
+      --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      --sidebar-width: 304px;
+      --sidebar-collapsed: 88px;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg: #f6f7f9;
+      --bg-2: #ffffff;
+      --sidebar: #ffffff;
+      --card: #ffffff;
+      --code: #f2f4f7;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --secondary: #475569;
+      --muted: #64748b;
+      --shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+      --shadow-soft: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at top left, rgba(16, 163, 127, 0.12), transparent 28%),
+        radial-gradient(circle at top right, rgba(6, 182, 212, 0.08), transparent 26%),
+        var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: linear-gradient(180deg, rgba(0,0,0,0.2), rgba(0,0,0,0));
+      opacity: 0.35;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font: inherit; }
+    img, svg { display: block; }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent 16%), var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 25;
+      transition: width var(--transition), transform var(--transition), opacity var(--transition);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .sidebar.collapsed {
+      width: var(--sidebar-collapsed);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(16,163,127,0.22), rgba(16,163,127,0.05));
+      border: 1px solid rgba(16,163,127,0.22);
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+      flex: 0 0 auto;
+    }
+
+    .brand-mark svg { width: 20px; height: 20px; }
+    .brand-copy { min-width: 0; transition: opacity var(--transition), transform var(--transition); }
+    .sidebar.collapsed .brand-copy,
+    .sidebar.collapsed .sidebar-section-title,
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .nav-meta,
+    .sidebar.collapsed .sidebar-subcopy,
+    .sidebar.collapsed .section-card,
+    .sidebar.collapsed .footer-copy {
+      opacity: 0;
+      transform: translateX(-8px);
+      pointer-events: none;
+      width: 0;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      height: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      color: var(--secondary);
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    .sidebar-nav {
+      padding: 14px 10px 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .sidebar-section-title {
+      margin: 16px 10px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .nav-group {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      color: var(--secondary);
+      background: transparent;
+      transition: background var(--transition), border-color var(--transition), transform var(--transition), color var(--transition), box-shadow var(--transition);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .nav-item:hover {
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      transform: translateY(-1px);
+      border-color: rgba(255,255,255,0.04);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.12);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(16,163,127,0.16), rgba(16,163,127,0.05));
+      color: var(--text);
+      border-color: rgba(16,163,127,0.24);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+
+    .nav-icon {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      opacity: 0.92;
+    }
+
+    .nav-copy { min-width: 0; flex: 1; }
+    .nav-label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .nav-meta {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .section-card {
+      margin: 16px 10px 0;
+      padding: 14px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.015));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .section-card .label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .sidebar-footer {
+      padding: 14px 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-copy {
+      min-width: 0;
+    }
+
+    .sidebar-toggle {
+      margin-left: auto;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform var(--transition), background var(--transition), border-color var(--transition);
+    }
+
+    .sidebar-toggle:hover { transform: translateY(-1px); border-color: rgba(16,163,127,0.28); background: rgba(16,163,127,0.08); }
+
+    .main {
+      min-width: 0;
+      padding: 0 24px 24px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: var(--page-max);
+      margin: 0 auto;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 6px;
+    }
+
+    .topbar-title {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .project-name {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .project-copy {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 72vw;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: transform var(--transition), background var(--transition), border-color var(--transition), opacity var(--transition);
+      cursor: pointer;
+    }
+
+    .pill:hover { transform: translateY(-1px); border-color: rgba(16,163,127,0.28); background: rgba(16,163,127,0.08); }
+
+    .pill.primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      border-color: rgba(16,163,127,0.6);
+      color: white;
+      box-shadow: 0 12px 24px rgba(16, 163, 127, 0.18);
+    }
+
+    .pill.primary:hover { background: linear-gradient(135deg, #12b486, #1bd38e); }
+
+    .content {
+      max-width: var(--page-max);
+      margin: 0 auto;
+      padding: 26px 0 56px;
+      display: grid;
+      gap: 22px;
+    }
+
+    .hero {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.9fr);
+      align-items: stretch;
+    }
+
+    .hero-copy {
+      display: grid;
+      gap: 16px;
+      padding: 0 4px;
+    }
+
+    .hero-kicker {
+      font-size: 0.74rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+  .hero-title {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text-primary);
+    margin: 10px 0 14px;
+    letter-spacing: -0.02em;
+}
+}
+
+.hero-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #8b8b8b;
+    margin-bottom: 10px;
+}
+
+.hero-description {
+    max-width: 620px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #9ca3af;
+}
+
+    .hero-subtitle {
+      margin: 0;
+      color: var(--secondary);
+      font-size: 1rem;
+      line-height: 1.65;
+      max-width: 74ch;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      color: var(--secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .hero-panel {
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent 100%), var(--card);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.025);
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .metric-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .metric-subcopy {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: var(--secondary);
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 30px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.025);
+      font-size: 0.78rem;
+      color: var(--secondary);
+      font-weight: 700;
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 4px rgba(255,255,255,0.02); }
+    .dot.ok { background: var(--primary); }
+    .dot.warn { background: var(--warning); }
+    .dot.bad { background: var(--danger); }
+    .dot.info { background: var(--info); }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(360px, 0.8fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .stack { display: grid; gap: 18px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 18px 18px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .card-subtitle {
+      margin: 6px 0 0;
+      color: var(--secondary);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      max-width: 70ch;
+    }
+
+    .card-body { padding: 18px; }
+
+    .split {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent 100%), rgba(255,255,255,0.02);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .panel-title strong {
+      font-size: 0.93rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-title span {
+      color: var(--secondary);
+      font-size: 0.8rem;
+    }
+
+    .panel-body { padding: 14px; }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1 1 280px;
+      min-height: 56px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      padding: 0 16px;
+      outline: none;
+      transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+
+    .search-input::placeholder { color: var(--muted); }
+    .search-input:focus {
+      border-color: rgba(16,163,127,0.35);
+      box-shadow: 0 0 0 4px rgba(16,163,127,0.08);
+      background: rgba(255,255,255,0.04);
+      transform: translateY(-1px);
+    }
+
+    .search-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 56px;
+      padding: 0 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform var(--transition), border-color var(--transition), background var(--transition), box-shadow var(--transition), opacity var(--transition);
+      user-select: none;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(16,163,127,0.28);
+      box-shadow: 0 14px 34px rgba(0,0,0,0.18);
+    }
+
+    .button.primary {
+      background: linear-gradient(135deg, var(--primary), #0f8d6f);
+      border-color: rgba(16,163,127,0.5);
+      color: white;
+    }
+
+    .button.primary:hover { background: linear-gradient(135deg, #16b08a, #0f8d6f); }
+    .button.ghost { background: transparent; }
+
+    .button.small {
+      min-height: 42px;
+      padding: 0 12px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      stroke-width: 1.8;
+      flex: 0 0 auto;
+    }
+
+    .transcript-list {
+      display: grid;
+      gap: 10px;
+      max-height: 580px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .bubble {
+      display: grid;
+      gap: 8px;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--card);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+      animation: fadeUp 220ms ease both;
+    }
+
+    .bubble:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255,255,255,0.12);
+      box-shadow: 0 16px 34px rgba(0,0,0,0.2);
+    }
+
+    .bubble.agent { background: linear-gradient(180deg, rgba(16,163,127,0.04), transparent 30%), var(--card); }
+    .bubble.customer { background: linear-gradient(180deg, rgba(6,182,212,0.04), transparent 30%), var(--card); }
+
+    .bubble-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .speaker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: white;
+      background: linear-gradient(135deg, rgba(16,163,127,0.88), rgba(16,163,127,0.56));
+    }
+
+    .avatar.customer { background: linear-gradient(135deg, rgba(6,182,212,0.88), rgba(6,182,212,0.56)); }
+
+    .bubble-time {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-family: var(--mono);
+    }
+
+    .bubble-text {
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 0.96rem;
+    }
+
+    .bubble-note {
+      font-size: 0.76rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--secondary);
+      font-weight: 700;
+    }
+
+    .wave {
+      display: flex;
+      align-items: end;
+      gap: 4px;
+      height: 54px;
+    }
+
+    .wave span {
+      width: 8px;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(16,163,127,0.9), rgba(16,163,127,0.2));
+      transform-origin: bottom;
+      animation: wave 920ms ease-in-out infinite;
+      opacity: 0.9;
+    }
+
+    .wave span:nth-child(2n) { animation-delay: 110ms; }
+    .wave span:nth-child(3n) { animation-delay: 220ms; }
+    .wave span:nth-child(4n) { animation-delay: 330ms; }
+    .wave.idle span { animation-duration: 1800ms; opacity: 0.28; }
+    .wave.processing span { background: linear-gradient(180deg, rgba(245,158,11,0.92), rgba(245,158,11,0.2)); }
+    .wave.live span { background: linear-gradient(180deg, rgba(6,182,212,0.92), rgba(16,163,127,0.2)); }
+
+    @keyframes wave {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1.28); }
+    }
+
+    .pulse {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .pulse::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: inherit;
+      border: 1px solid rgba(16,163,127,0.26);
+      animation: ripple 2.6s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes ripple {
+      0% { transform: scale(0.96); opacity: 0.85; }
+      70% { transform: scale(1.12); opacity: 0; }
+      100% { opacity: 0; }
+    }
+
+    .latency-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .latency-item {
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+      padding: 14px;
+    }
+
+    .latency-item .label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .latency-item .value {
+      font-family: var(--mono);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cooldown-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .cooldown-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.02);
+      padding: 12px;
+      min-height: 72px;
+    }
+
+    .cooldown-card .k {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .cooldown-card .v {
+      margin-top: 8px;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .table-wrap {
+      overflow: hidden;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: var(--card);
+    }
+
+    thead th {
+      padding: 14px 16px;
+      text-align: left;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+    }
+
+    tbody tr {
+      transition: background var(--transition), transform var(--transition);
+    }
+
+    tbody tr:hover { background: rgba(255,255,255,0.03); }
+    tbody td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    tbody tr:last-child td { border-bottom: 0; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--secondary);
+      background: rgba(255,255,255,0.02);
+      white-space: nowrap;
+    }
+
+    .status-pill.pass { border-color: rgba(16,163,127,0.24); background: rgba(16,163,127,0.08); color: #d8fff5; }
+    .status-pill.warn { border-color: rgba(245,158,11,0.24); background: rgba(245,158,11,0.08); color: #fff0cf; }
+    .status-pill.fail { border-color: rgba(244,63,94,0.24); background: rgba(244,63,94,0.1); color: #ffd5dd; }
+
+    .codebox {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--code);
+      overflow: hidden;
+      box-shadow: 0 12px 26px rgba(0,0,0,0.16);
+    }
+
+    .codebox-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.02);
+    }
+
+    .codebox-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      color: var(--secondary);
+      font-size: 0.82rem;
+    }
+
+    .lang-tag {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: #d7fbe6;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(16,163,127,0.12);
+      border: 1px solid rgba(16,163,127,0.2);
+      white-space: nowrap;
+    }
+
+    .codebox-body {
+      padding: 16px;
+      font-family: var(--mono);
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.75;
+      font-size: 0.9rem;
+      color: var(--text);
+      max-height: 320px;
+      overflow: auto;
+    }
+
+    .copy-btn {
+      min-height: 34px;
+      padding: 0 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background var(--transition), transform var(--transition), border-color var(--transition);
+    }
+    .copy-btn:hover { transform: translateY(-1px); border-color: rgba(16,163,127,0.28); background: rgba(16,163,127,0.08); }
+
+    .empty-state {
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+    }
+
+    .empty-illustration {
+      width: 76px;
+      height: 76px;
+      border-radius: 24px;
+      margin: 0 auto 16px;
+      border: 1px solid rgba(16,163,127,0.22);
+      background: linear-gradient(135deg, rgba(16,163,127,0.16), rgba(255,255,255,0.02));
+      display: grid;
+      place-items: center;
+    }
+
+    .empty-illustration svg {
+      width: 34px;
+      height: 34px;
+      color: var(--primary);
+    }
+
+    .empty-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .empty-copy {
+      margin: 8px 0 0;
+      color: var(--secondary);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      max-width: 52ch;
+    }
+
+    .toast-stack {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      display: grid;
+      gap: 10px;
+      z-index: 80;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      min-width: 280px;
+      max-width: 380px;
+      padding: 14px 15px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      animation: toastIn 220ms ease both;
+    }
+
+    .toast strong { display: block; font-size: 0.92rem; margin-bottom: 2px; }
+    .toast p { margin: 0; color: var(--secondary); font-size: 0.85rem; line-height: 1.55; }
+    .toast .toast-icon {
+      width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; flex: 0 0 auto;
+      background: rgba(16,163,127,0.12); border: 1px solid rgba(16,163,127,0.18); color: var(--primary);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .skeleton {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+    }
+
+    .skeleton::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+      animation: shimmer 1.4s infinite;
+    }
+
+    @keyframes shimmer {
+      100% { transform: translateX(100%); }
+    }
+
+    .loading-lines { display: grid; gap: 10px; }
+    .loading-line { height: 14px; border-radius: 999px; }
+    .loading-line.lg { height: 18px; width: 72%; }
+
+    .badge-input {
+      border-radius: var(--radius-pill);
+      min-height: 36px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      padding: 0 12px;
+      outline: none;
+    }
+
+    .persona-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .persona-card {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: rgba(255,255,255,0.02);
+      padding: 14px;
+      cursor: pointer;
+      transition: transform var(--transition), border-color var(--transition), background var(--transition);
+    }
+    .persona-card:hover { transform: translateY(-1px); border-color: rgba(16,163,127,0.25); background: rgba(16,163,127,0.04); }
+    .persona-card.active { border-color: rgba(16,163,127,0.36); background: rgba(16,163,127,0.08); }
+    .persona-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .persona-name { margin: 0; font-weight: 700; letter-spacing: -0.02em; }
+    .persona-desc { margin: 8px 0 0; color: var(--secondary); font-size: 0.85rem; line-height: 1.55; }
+
+    .kb-results { display: grid; gap: 12px; }
+
+    .kb-card {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: rgba(255,255,255,0.02);
+      overflow: hidden;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+    .kb-card:hover { transform: translateY(-1px); border-color: rgba(16,163,127,0.22); box-shadow: 0 14px 30px rgba(0,0,0,0.14); }
+
+    .kb-card-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .kb-card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .kb-card-copy {
+      margin: 6px 0 0;
+      color: var(--secondary);
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .kb-card-body { padding: 14px; }
+
+    .kb-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .kb-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+      color: var(--secondary);
+      font-size: 0.82rem;
+    }
+
+    .sidebar-mobile-bar {
+      display: none;
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 40;
+      padding: 14px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+    }
+
+    .mobile-bar-inner {
+      display: flex;
+      gap: 10px;
+    }
+
+    .mobile-bar-inner .button,
+    .mobile-bar-inner .pill { min-height: 46px; border-radius: 16px; }
+
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.48);
+      z-index: 24;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition);
+    }
+    .sidebar-overlay.open { opacity: 1; pointer-events: auto; }
+
+    .hidden { display: none !important; }
+
+    .mono { font-family: var(--mono); }
+
+    .compact { opacity: 0.9; }
+
+    @media (max-width: 1200px) {
+      .hero, .grid-layout, .split { grid-template-columns: 1fr; }
+      .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cooldown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .persona-grid { grid-template-columns: 1fr; }
+      .project-copy { max-width: 56vw; }
+    }
+
+    @media (max-width: 980px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(88vw, var(--sidebar-width));
+        transform: translateX(-105%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .main { padding: 0 14px 86px; }
+      .topbar-inner { padding: 14px 0; }
+      .sidebar-mobile-bar { display: block; }
+      .sidebar-toggle { display: none; }
+    }
+
+    @media (max-width: 720px) {
+      .metric-grid, .cooldown-grid, .latency-grid { grid-template-columns: 1fr; }
+      .topbar-inner { flex-direction: column; align-items: flex-start; }
+      .topbar-actions { width: 100%; justify-content: flex-start; }
+      .project-copy { max-width: 100%; white-space: normal; }
+      .card-header, .panel-header { align-items: flex-start; }
+      .search-actions { width: 100%; }
+      .search-actions .button { flex: 1 1 auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 8.5h10" />
+            <path d="M7 12h6" />
+            <path d="M7 15.5h8" />
+            <rect x="4" y="4" width="16" height="16" rx="4" />
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <p class="brand-title">Darwix AI</p>
+          <p class="brand-subtitle">Assessment Control Plane</p>
+        </div>
+      </div>
+
+      <div class="sidebar-nav">
+        <div class="sidebar-section-title">Modules</div>
+        <div class="nav-group" id="module-nav">
+          <button class="nav-item active" data-target="live-section" aria-label="Open live insights">
+            <svg class="nav-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12h4l3 8 4-16 3 8h4" />
+            </svg>
+            <span class="nav-copy">
+              <span class="nav-label">Live Insights</span>
+              <span class="nav-meta">Q4 realtime nudges</span>
+            </span>
+          </button>
+          <button class="nav-item" data-target="kb-section" aria-label="Open knowledge base inspector">
+            <svg class="nav-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19a2 2 0 0 1 2-2h14" />
+              <path d="M6 3h14v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+              <path d="M9 7h8" />
+              <path d="M9 11h8" />
+              <path d="M9 15h5" />
+            </svg>
+            <span class="nav-copy">
+              <span class="nav-label">Knowledge Base</span>
+              <span class="nav-meta">Q2 retrieval inspector</span>
+            </span>
+          </button>
+          <button class="nav-item" data-target="dialer-section" aria-label="Open voice agent dialer">
+            <svg class="nav-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13 1 .37 1.98.71 2.93a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.15-1.23a2 2 0 0 1 2.11-.45c.95.34 1.93.58 2.93.71A2 2 0 0 1 22 16.92z" />
+            </svg>
+            <span class="nav-copy">
+              <span class="nav-label">Voice Agent</span>
+              <span class="nav-meta">Q1 + Q3 dialer</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="sidebar-section-title">Health</div>
+        <div class="section-card" id="sidebar-health-card">
+          <div class="label">System status</div>
+          <div class="status-row" style="margin-bottom: 12px;">
+            <span class="status-badge" id="voice-health"><span class="dot"></span><span class="status-label">Voice API</span></span>
+            <span class="status-badge" id="ws-health"><span class="dot"></span><span class="status-label">Live WS</span></span>
+          </div>
+          <div class="compact">
+            <div class="metric-label">Documents indexed</div>
+            <div class="metric-value" id="indexed-docs">--</div>
+            <div class="metric-subcopy" id="health-meta">Loading health…</div>
+          </div>
+        </div>
+
+        <div class="sidebar-section-title">Workspace</div>
+        <div class="nav-group">
+          <button class="nav-item" id="theme-toggle" aria-label="Toggle theme">
+            <svg class="nav-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" /><path d="M20 12h2" /><path d="m4.93 19.07 1.41-1.41" /><path d="m17.66 6.34 1.41-1.41" />
+            </svg>
+            <span class="nav-copy">
+              <span class="nav-label">Theme</span>
+              <span class="nav-meta">Dark / light</span>
+            </span>
+          </button>
+          <button class="nav-item" id="reconnect-btn">
+            <svg class="nav-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 1-15 6.7L3 21v-6h6l-2.6 2.6A7 7 0 1 0 12 5" />
+            </svg>
+            <span class="nav-copy">
+              <span class="nav-label">Reconnect</span>
+              <span class="nav-meta">WebSocket heartbeat</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="brand-mark" aria-hidden="true" style="width: 34px; height: 34px; border-radius: 12px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20" />
+            <path d="M2 12h20" />
+          </svg>
+        </div>
+        <div class="footer-copy">
+          <div style="font-size: 0.88rem; font-weight: 700; letter-spacing: -0.02em;">Production UI</div>
+          <div style="font-size: 0.78rem; color: var(--muted);">Enterprise control surface</div>
+        </div>
+        <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Collapse sidebar">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-title">
+            <h1 class="project-name">Darwix AI Assessment</h1>
+            <p class="project-copy">Premium enterprise-grade AI control surface for knowledge retrieval, grounded voice responses, and live nudges.</p>
+          </div>
+          <div class="topbar-actions">
+            <span class="chip" id="connection-chip"><span class="dot info"></span><span class="status-label">Connecting…</span></span>
+            <button class="pill" id="health-refresh-btn" aria-label="Refresh health status">Refresh</button>
+            <button class="pill primary" id="demo-replay-btn" aria-label="Replay demo call">Replay Demo</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="hero">
+          <div class="hero-copy">
+            <div>
+    <div class="hero-kicker">Enterprise AI operations workspace</div>
+
+    <span class="hero-label">AI OPERATIONS DASHBOARD</span>
+
+    <h4 class="hero-title">
+        Grounded Voice Intelligence<br>
+        Knowledge Base Retrieval<br>
+        Realtime Agent Insights
+    </h4>
+
+    <p class="hero-description">
+        Monitor voice interactions, retrieve verified knowledge, and receive realtime AI insights from a unified enterprise workspace.
+    </p>
+</div>
+            <p class="hero-subtitle">
+              Monitor realtime customer signals, inspect grounded retrieval chunks, and test multilingual voice personas in a clean, centered workspace with a fixed navigation rail and rich empty states.
+            </p>
+            <div class="hero-tags">
+              <span class="chip"><span class="dot ok"></span>Grounded voice responses</span>
+              <span class="chip"><span class="dot info"></span>Realtime websocket nudges</span>
+              <span class="chip"><span class="dot warn"></span>15s suppression cooldown</span>
+              <span class="chip"><span class="dot ok"></span>Dark / light mode</span>
+            </div>
+          </div>
+
+          <div class="hero-panel">
+            <div class="metric-grid">
+              <div class="metric">
+                <div class="metric-label">Latency P50</div>
+                <div class="metric-value" id="latency-p50">--</div>
+                <div class="metric-subcopy">Realtime observed</div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">Latency P95</div>
+                <div class="metric-value" id="latency-p95">--</div>
+                <div class="metric-subcopy">Realtime observed</div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">Cooldown</div>
+                <div class="metric-value" id="cooldown-global">15s</div>
+                <div class="metric-subcopy">Suppression window</div>
+              </div>
+            </div>
+            <div class="status-row">
+              <span class="status-badge" id="status-voice"><span class="dot"></span><span class="status-label">Voice API</span></span>
+              <span class="status-badge" id="status-ws"><span class="dot"></span><span class="status-label">WebSocket</span></span>
+              <span class="status-badge" id="status-kb"><span class="dot"></span><span class="status-label">Knowledge Base</span></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="grid-layout">
+          <div class="stack">
+            <article class="card" id="live-section">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Live Insights & Nudges</h3>
+                  <p class="card-subtitle">Stream agent/customer turns, surface live nudges, and monitor latency plus suppression in one view.</p>
+                </div>
+                <div class="search-actions">
+                  <button class="pill small" id="connect-ws-btn">Connect WS</button>
+                  <button class="pill small" id="clear-live-btn">Clear feed</button>
+                </div>
+              </div>
+              <div class="card-body split">
+                <div>
+                  <div class="panel" style="margin-bottom: 16px;">
+                    <div class="panel-header">
+                      <div class="panel-title">
+                        <strong>Transcript Feed</strong>
+                        <span>Agent vs. customer turns</span>
+                      </div>
+                      <span class="status-badge"><span class="dot info"></span><span id="turn-count">0 turns</span></span>
+                    </div>
+                    <div class="panel-body">
+                      <div id="transcript-list" class="transcript-list"></div>
+                    </div>
+                  </div>
+
+                  <div class="panel">
+                    <div class="panel-header">
+                      <div class="panel-title">
+                        <strong>Alert Feed</strong>
+                        <span>Missed cross-sell, compliance gap, frustration risk</span>
+                      </div>
+                      <span class="status-badge"><span class="dot warn"></span><span id="nudge-count">0 nudges</span></span>
+                    </div>
+                    <div class="panel-body">
+                      <div id="nudge-list" class="kb-results"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="stack">
+                  <div class="panel">
+                    <div class="panel-header">
+                      <div class="panel-title">
+                        <strong>Performance HUD</strong>
+                        <span>Latency gauges and suppression</span>
+                      </div>
+                      <span class="status-badge"><span class="dot ok"></span><span id="ws-label">idle</span></span>
+                    </div>
+                    <div class="panel-body stack">
+                      <div class="latency-grid">
+                        <div class="latency-item">
+                          <div class="label">P50 latency</div>
+                          <div class="value" id="p50-pill">-- ms</div>
+                          <div class="metric-subcopy">Rolling signal sample</div>
+                        </div>
+                        <div class="latency-item">
+                          <div class="label">P95 latency</div>
+                          <div class="value" id="p95-pill">-- ms</div>
+                          <div class="metric-subcopy">Rolling signal sample</div>
+                        </div>
+                      </div>
+
+                      <div class="latency-item">
+                        <div class="label">Cooldown status</div>
+                        <div class="value" id="cooldown-label">Idle</div>
+                        <div class="metric-subcopy" id="cooldown-detail">No alerts are currently suppressed.</div>
+                      </div>
+
+                      <div class="latency-item">
+                        <div class="label">Signal health</div>
+                        <div class="wave live" id="waveform" aria-hidden="true">
+                          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                        <div class="metric-subcopy" id="signal-summary">Waiting for live turns.</div>
+                      </div>
+
+                      <div class="cooldown-grid" id="cooldown-grid"></div>
+                    </div>
+                  </div>
+
+                  <div class="panel">
+                    <div class="panel-header">
+                      <div class="panel-title">
+                        <strong>Inspector Tips</strong>
+                        <span>Assessment controls</span>
+                      </div>
+                    </div>
+                    <div class="panel-body">
+                      <div class="chip" style="width: 100%; justify-content: space-between; margin-bottom: 10px;">Use the demo replay to stress the websocket</div>
+                      <div class="chip" style="width: 100%; justify-content: space-between; margin-bottom: 10px;">Run the verification matrix for seeded retrieval</div>
+                      <div class="chip" style="width: 100%; justify-content: space-between;">Toggle the sidebar for a compact reading mode</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card" id="kb-section">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Knowledge Base & RAG Inspector</h3>
+                  <p class="card-subtitle">Search the seeded policy corpus, inspect retrieved chunks, and review the benchmark matrix in a clean enterprise layout.</p>
+                </div>
+                <div class="search-actions">
+                  <button class="pill small" id="run-verification-btn">Run verification</button>
+                </div>
+              </div>
+              <div class="card-body stack">
+                <div class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">
+                      <strong>Search</strong>
+                      <span>Auto retrieve grounded context</span>
+                    </div>
+                    <span class="status-badge"><span class="dot ok"></span><span id="kb-status">Idle</span></span>
+                  </div>
+                  <div class="panel-body">
+                    <div class="search-row">
+                      <input id="kb-query" class="search-input" type="text" placeholder="Ask about tenure, revenue, documents, APR, or fallback topics…" aria-label="Knowledge base search" />
+                      <div class="search-actions">
+                        <button class="button primary" id="kb-search-btn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg> Search</button>
+                        <button class="button ghost" id="kb-clear-btn">Clear</button>
+                      </div>
+                    </div>
+                    <div class="status-row" style="margin-top: 12px;">
+                      <span class="status-badge"><span class="dot ok"></span>Grounded only</span>
+                      <span class="status-badge"><span class="dot info"></span>PII redaction markers</span>
+                      <span class="status-badge"><span class="dot warn"></span>Fallback on low confidence</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="kb-empty" class="empty-state">
+                  <div>
+                    <div class="empty-illustration" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 20h16" />
+                        <path d="M7 20V8l5-4 5 4v12" />
+                        <path d="M10 20v-6h4v6" />
+                      </svg>
+                    </div>
+                    <h4 class="empty-title">Search the policy corpus</h4>
+                    <p class="empty-copy">Type a question to retrieve grounded snippets with source badges, version tags, confidence scores, and redaction markers.</p>
+                  </div>
+                </div>
+
+                <div id="kb-results" class="kb-results hidden"></div>
+
+                <div class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">
+                      <strong>Benchmark Matrix</strong>
+                      <span>Five required queries</span>
+                    </div>
+                    <span class="status-badge"><span class="dot info"></span><span>Markdown table</span></span>
+                  </div>
+                  <div class="panel-body">
+                    <div class="table-wrap">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th style="width: 88px;">Query</th>
+                            <th>User question</th>
+                            <th style="width: 120px;">Source</th>
+                            <th style="width: 120px;">Confidence</th>
+                            <th style="width: 120px;">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody id="verification-table">
+                          <tr>
+                            <td colspan="5">
+                              <div class="loading-lines" style="padding: 16px;">
+                                <div class="skeleton loading-line lg"></div>
+                                <div class="skeleton loading-line"></div>
+                                <div class="skeleton loading-line" style="width: 82%;"></div>
+                              </div>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="codebox" style="margin-top: 14px;">
+                      <div class="codebox-top">
+                        <div class="codebox-meta"><span class="lang-tag">markdown</span><span>Copy-friendly verification summary</span></div>
+                        <button class="copy-btn" data-copy-target="verification-markdown">Copy</button>
+                      </div>
+                      <div class="codebox-body mono" id="verification-markdown">Loading verification matrix…</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <aside class="stack">
+            <article class="card" id="dialer-section">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Voice Agent & Multilingual Dialer</h3>
+                  <p class="card-subtitle">Switch between Ana and Budi, simulate live speech turns, and visually escalate when human handoff phrases are detected.</p>
+                </div>
+                <div class="search-actions">
+                  <button class="pill small" id="simulate-call-btn">Simulate call</button>
+                </div>
+              </div>
+              <div class="card-body stack">
+                <div class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">
+                      <strong>Persona select</strong>
+                      <span>Q1 and Q3 voice runtime</span>
+                    </div>
+                  </div>
+                  <div class="panel-body">
+                    <div class="persona-grid" id="persona-grid"></div>
+                  </div>
+                </div>
+
+                <div class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">
+                      <strong>Current persona</strong>
+                      <span id="persona-meta">Ana · Philippines Bancassurance</span>
+                    </div>
+                    <span class="status-badge"><span class="dot ok"></span><span id="call-state">Idle</span></span>
+                  </div>
+                  <div class="panel-body">
+                    <div class="wave idle" id="dialer-wave" aria-hidden="true">
+                      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                    <p class="metric-subcopy" id="persona-note" style="margin-top: 12px;">Natural Taglish with polite markers and standard insurance terminology.</p>
+                  </div>
+                </div>
+
+                <div class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">
+                      <strong>Interactive dialer</strong>
+                      <span>Send a live turn to the WebSocket</span>
+                    </div>
+                  </div>
+                  <div class="panel-body stack">
+                    <textarea id="turn-input" class="search-input" style="min-height: 138px; padding-top: 16px; padding-bottom: 16px; resize: vertical; border-radius: 20px;" placeholder="Type an agent or customer turn…"></textarea>
+                    <div class="search-actions">
+                      <button class="button primary" id="send-turn-btn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13" /><path d="m22 2-7 20-4-9-9-4Z" /></svg> Send</button>
+                      <button class="button ghost" id="clear-call-btn">Clear</button>
+                    </div>
+                    <div class="chip">Handoff banners appear whenever transfer phrases are detected.</div>
+                    <div id="handoff-banner" class="empty-state hidden" style="min-height: 120px; background: rgba(244,63,94,0.08); border-color: rgba(244,63,94,0.25);">
+                      <div>
+                        <div class="empty-illustration" style="border-color: rgba(244,63,94,0.25); background: rgba(244,63,94,0.06);">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="color: var(--danger);">
+                            <path d="M12 8v4" /><path d="M12 16h.01" /><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h17.94a2 2 0 0 0 1.71-3L14.71 3.86a2 2 0 0 0-3.42 0Z" />
+                          </svg>
+                        </div>
+                        <h4 class="empty-title">Human transfer recommended</h4>
+                        <p class="empty-copy" id="handoff-text">Transfer trigger phrases are highlighted in this banner.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">API Documentation Snapshot</h3>
+                  <p class="card-subtitle">The app uses typed JSON schemas and documented endpoints for the voice API and realtime websocket.</p>
+                </div>
+              </div>
+              <div class="card-body stack">
+                <div class="codebox">
+                  <div class="codebox-top">
+                    <div class="codebox-meta"><span class="lang-tag">GET</span><span>/health</span></div>
+                    <button class="copy-btn" data-copy-target="health-summary">Copy</button>
+                  </div>
+                  <div class="codebox-body mono" id="health-summary">Loading health summary…</div>
+                </div>
+                <div class="codebox">
+                  <div class="codebox-top">
+                    <div class="codebox-meta"><span class="lang-tag">POST</span><span>/voice/rag-tool</span></div>
+                    <button class="copy-btn" data-copy-target="voice-response-preview">Copy</button>
+                  </div>
+                  <div class="codebox-body mono" id="voice-response-preview">Ask the KB search field to generate a grounded response preview.</div>
+                </div>
+                <div class="codebox">
+                  <div class="codebox-top">
+                    <div class="codebox-meta"><span class="lang-tag">WS</span><span>/ws/live-call-stream</span></div>
+                    <button class="copy-btn" data-copy-target="ws-summary">Copy</button>
+                  </div>
+                  <div class="codebox-body mono" id="ws-summary">Waiting for a live websocket connection.</div>
+                </div>
+              </div>
+            </article>
+          </aside>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="sidebar-mobile-bar">
+    <div class="mobile-bar-inner">
+      <button class="pill primary" id="mobile-menu-btn">Menu</button>
+      <button class="pill" id="mobile-refresh-btn">Refresh</button>
+      <button class="pill" id="mobile-theme-btn">Theme</button>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      const state = {
+        endpoints: {
+          voice: "http://127.0.0.1:8000",
+          ws: "ws://127.0.0.1:8001/ws/live-call-stream",
+          wsHealth: "http://127.0.0.1:8001/health",
+        },
+        theme: localStorage.getItem("darwix-theme") || "dark",
+        sidebarCollapsed: localStorage.getItem("darwix-sidebar-collapsed") === "true",
+        activeSection: "live-section",
+        selectedPersona: localStorage.getItem("darwix-persona") || "Ana",
+        voiceOnline: false,
+        wsOnline: false,
+        kbStatus: "Idle",
+        websocket: null,
+        reconnectTimer: null,
+        reconnectAttempts: 0,
+        heartbeatAt: 0,
+        turns: [],
+        nudges: [],
+        latencies: [],
+        cooldowns: {},
+        verificationRows: [],
+        kbResults: [],
+        demoRunning: false,
+        pendingHandOff: "",
+        currentMode: "idle",
+        signals: "Waiting for live turns.",
+      };
+
+      const personas = {
+        Ana: {
+          name: "Ana",
+          market: "Philippines Bancassurance",
+          subtitle: "Taglish voice assistant",
+          note: "Natural Taglish with po/opo, while preserving Premium, Policy, Beneficiary, Rider, Coverage, and Lapse.",
+          language: "tl",
+        },
+        Budi: {
+          name: "Budi",
+          market: "Indonesian Multifinance",
+          subtitle: "Bahasa Indonesia voice assistant",
+          note: "Colloquial Bahasa Indonesia for angsuran, cicilan, jatuh tempo, tenor, denda, and pembiayaan.",
+          language: "id",
+        },
+      };
+
+      const benchmarkQueries = [
+        { id: "Q1", question: "What is the minimum operational tenure and turnover required for the loan?" },
+        { id: "Q2", question: "Can a startup with 6 months of operating history qualify?" },
+        { id: "Q3", question: "What documents are required for the application?" },
+        { id: "Q4", question: "Do you offer personal credit cards?" },
+        { id: "Q5", question: "What are the early repayment penalty terms?" },
+      ];
+
+      const el = (id) => document.getElementById(id);
+      const $all = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const nowTime = () => new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+      const escapeHtml = (value) => String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+      const setTheme = (theme) => {
+        state.theme = theme;
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem("darwix-theme", theme);
+        document.body.dataset.theme = theme;
+        showToast("Theme updated", theme === "dark" ? "Dark mode is active." : "Light mode is active.");
+      };
+      const toggleTheme = () => setTheme(state.theme === "dark" ? "light" : "dark");
+      const setSidebarCollapsed = (collapsed) => {
+        state.sidebarCollapsed = collapsed;
+        el("sidebar").classList.toggle("collapsed", collapsed);
+        localStorage.setItem("darwix-sidebar-collapsed", String(collapsed));
+      };
+      const toggleSidebar = () => setSidebarCollapsed(!state.sidebarCollapsed);
+      const openSidebar = () => {
+        el("sidebar").classList.add("open");
+        el("sidebar-overlay").classList.add("open");
+      };
+      const closeSidebar = () => {
+        el("sidebar").classList.remove("open");
+        el("sidebar-overlay").classList.remove("open");
+      };
+      const setActiveSection = (sectionId) => {
+        state.activeSection = sectionId;
+        $all(".nav-item[data-target]").forEach((item) => item.classList.toggle("active", item.dataset.target === sectionId));
+        const target = document.getElementById(sectionId);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+      const showToast = (title, message, kind = "info") => {
+        const stack = el("toast-stack");
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        const color = kind === "error" ? "rgba(244,63,94,0.12)" : kind === "warning" ? "rgba(245,158,11,0.12)" : "rgba(16,163,127,0.12)";
+        const icon = kind === "error" ? "M12 8v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h17.94a2 2 0 0 0 1.71-3L14.71 3.86a2 2 0 0 0-3.42 0Z" : kind === "warning" ? "M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h17.94a2 2 0 0 0 1.71-3L14.71 3.86a2 2 0 0 0-3.42 0Z" : "M20 6 9 17l-5-5";
+        toast.innerHTML = `
+          <div class="toast-icon" style="background:${color}">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}" /></svg>
+          </div>
+          <div style="min-width:0">
+            <strong>${escapeHtml(title)}</strong>
+            <p>${escapeHtml(message)}</p>
+          </div>
+        `;
+        stack.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateY(8px) scale(0.98)";
+          setTimeout(() => toast.remove(), 220);
+        }, 3200);
+      };
+      const setStatus = (node, online, label, detail) => {
+        const dot = node.querySelector(".dot");
+        if (dot) {
+          dot.className = `dot ${online ? "ok" : "bad"}`;
+        }
+        const labelNode = node.querySelector(".status-label");
+        if (labelNode) {
+          labelNode.textContent = label;
+        }
+        if (detail) node.title = detail;
+      };
+      const formatMs = (value) => Number.isFinite(value) ? `${Math.round(value)} ms` : "-- ms";
+      const average = (values) => values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+      const percentile = (values, p) => {
+        if (!values.length) return 0;
+        const sorted = [...values].sort((a, b) => a - b);
+        const idx = (sorted.length - 1) * p;
+        const lo = Math.floor(idx);
+        const hi = Math.ceil(idx);
+        if (lo === hi) return sorted[lo];
+        return sorted[lo] * (hi - idx) + sorted[hi] * (idx - lo);
+      };
+      const getCooldownSeconds = () => {
+        const remaining = Object.values(state.cooldowns).map((item) => Math.max(0, Math.ceil((item.until - Date.now()) / 1000)));
+        return remaining.length ? Math.max(...remaining) : 0;
+      };
+      const setCallMode = (mode) => {
+        state.currentMode = mode;
+        const label = el("call-state");
+        const wave = el("dialer-wave");
+        const info = el("signal-summary");
+        label.textContent = mode === "live" ? "Live" : mode === "processing" ? "Processing" : "Idle";
+        wave.classList.remove("idle", "processing", "live");
+        wave.classList.add(mode === "live" ? "live" : mode === "processing" ? "processing" : "idle");
+        info.textContent = state.signals;
+      };
+      const markHandOff = (message) => {
+        state.pendingHandOff = message;
+        const banner = el("handoff-banner");
+        banner.classList.remove("hidden");
+        el("handoff-text").textContent = message;
+        showToast("Human transfer recommended", message, "warning");
+      };
+      const clearHandOff = () => {
+        state.pendingHandOff = "";
+        el("handoff-banner").classList.add("hidden");
+      };
+      const renderWave = (node, mode) => {
+        node.classList.remove("idle", "processing", "live");
+        node.classList.add(mode);
+      };
+      const renderTranscript = () => {
+        const list = el("transcript-list");
+        if (!state.turns.length) {
+          list.innerHTML = `
+            <div class="empty-state" style="min-height: 300px;">
+              <div>
+                <div class="empty-illustration" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+                </div>
+                <h4 class="empty-title">No live turns yet</h4>
+                <p class="empty-copy">Connect the websocket, send a turn, or replay the demo conversation to populate the live feed.</p>
+              </div>
+            </div>`;
+          el("turn-count").textContent = "0 turns";
+          return;
+        }
+        list.innerHTML = state.turns.map((turn) => {
+          const cls = turn.speaker === "agent" ? "agent" : "customer";
+          return `
+            <article class="bubble ${cls}">
+              <div class="bubble-top">
+                <div class="speaker">
+                  <div class="avatar ${cls}">${turn.speaker === "agent" ? "AG" : "CU"}</div>
+                  <div>
+                    <div>${escapeHtml(turn.speaker === "agent" ? "Agent" : "Customer")}</div>
+                    ${turn.note ? `<div class="bubble-note">${escapeHtml(turn.note)}</div>` : ""}
+                  </div>
+                </div>
+                <div class="bubble-time">${escapeHtml(turn.time)}</div>
+              </div>
+              <div class="bubble-text">${escapeHtml(turn.text)}</div>
+            </article>`;
+        }).join("");
+        el("turn-count").textContent = `${state.turns.length} turns`;
+      };
+      const renderNudges = () => {
+        const list = el("nudge-list");
+        el("nudge-count").textContent = `${state.nudges.length} nudges`;
+        if (!state.nudges.length) {
+          list.innerHTML = `
+            <div class="empty-state" style="min-height: 220px;">
+              <div>
+                <div class="empty-illustration" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+                </div>
+                <h4 class="empty-title">No nudges yet</h4>
+                <p class="empty-copy">Nudge cards will appear here when the websocket detects cross-sell, compliance, or frustration signals.</p>
+              </div>
+            </div>`;
+          return;
+        }
+        list.innerHTML = state.nudges.slice().reverse().map((nudge) => `
+          <article class="kb-card">
+            <div class="kb-card-top">
+              <div>
+                <h4 class="kb-card-title">${escapeHtml(nudge.category)}</h4>
+                <p class="kb-card-copy">${escapeHtml(nudge.nudge_text)}</p>
+              </div>
+              <span class="status-pill ${nudge.category === 'frustration_risk' ? 'fail' : nudge.category === 'compliance_gap' ? 'warn' : 'pass'}">${escapeHtml(Math.round(nudge.confidence * 100))}%</span>
+            </div>
+            <div class="kb-card-body">
+              <div class="kb-meta">
+                <span class="chip"><span class="dot info"></span>Extract ${escapeHtml(nudge.latency.extraction)} ms</span>
+                <span class="chip"><span class="dot ok"></span>Total ${escapeHtml(nudge.latency.total)} ms</span>
+                <span class="chip"><span class="dot warn"></span>Cooldown ${escapeHtml(nudge.cooldown)} s</span>
+              </div>
+            </div>
+          </article>
+        `).join("");
+      };
+      const renderCooldownGrid = () => {
+        const grid = el("cooldown-grid");
+        const entries = Object.entries(state.cooldowns)
+          .map(([category, item]) => ({ category, remaining: Math.max(0, Math.ceil((item.until - Date.now()) / 1000)) }))
+          .filter((entry) => entry.remaining > 0)
+          .sort((a, b) => b.remaining - a.remaining)
+          .slice(0, 3);
+        if (!entries.length) {
+          grid.innerHTML = `
+            <div class="cooldown-card"><div class="k">suppression</div><div class="v">Idle</div></div>
+            <div class="cooldown-card"><div class="k">category</div><div class="v">None</div></div>
+            <div class="cooldown-card"><div class="k">window</div><div class="v">15s</div></div>`;
+          el("cooldown-label").textContent = "Idle";
+          el("cooldown-detail").textContent = "No alerts are currently suppressed.";
+          el("cooldown-global").textContent = "15s";
+          return;
+        }
+        grid.innerHTML = entries.map((entry) => `
+          <div class="cooldown-card">
+            <div class="k">${escapeHtml(entry.category)}</div>
+            <div class="v">${entry.remaining}s</div>
+          </div>
+        `).join("");
+        const top = entries[0];
+        el("cooldown-label").textContent = `${entries.length} active`;
+        el("cooldown-detail").textContent = `Highest suppression category: ${top.category}`;
+        el("cooldown-global").textContent = `${top.remaining}s`;
+      };
+      const renderLatency = () => {
+        const p50 = percentile(state.latencies, 0.5);
+        const p95 = percentile(state.latencies, 0.95);
+        el("latency-p50").textContent = state.latencies.length ? Math.round(p50) : "--";
+        el("latency-p95").textContent = state.latencies.length ? Math.round(p95) : "--";
+        el("p50-pill").textContent = formatMs(p50);
+        el("p95-pill").textContent = formatMs(p95);
+      };
+      const renderPersonaGrid = () => {
+        const grid = el("persona-grid");
+        grid.innerHTML = Object.values(personas).map((persona) => `
+          <button class="persona-card ${persona.name === state.selectedPersona ? 'active' : ''}" data-persona="${escapeHtml(persona.name)}">
+            <div class="persona-top">
+              <div>
+                <h4 class="persona-name">${escapeHtml(persona.name)}</h4>
+                <div class="metric-subcopy">${escapeHtml(persona.market)}</div>
+              </div>
+              <span class="status-pill pass">${escapeHtml(persona.language)}</span>
+            </div>
+            <p class="persona-desc">${escapeHtml(persona.subtitle)}</p>
+          </button>
+        `).join("");
+      };
+      const renderPersonaDetails = () => {
+        const persona = personas[state.selectedPersona];
+        el("persona-meta").textContent = `${persona.name} · ${persona.market}`;
+        el("persona-note").textContent = persona.note;
+        localStorage.setItem("darwix-persona", persona.name);
+        $all(".persona-card").forEach((card) => card.classList.toggle("active", card.dataset.persona === persona.name));
+      };
+      const renderKBResults = () => {
+        const empty = el("kb-empty");
+        const results = el("kb-results");
+        if (!state.kbResults.length) {
+          empty.classList.remove("hidden");
+          results.classList.add("hidden");
+          results.innerHTML = "";
+          return;
+        }
+        empty.classList.add("hidden");
+        results.classList.remove("hidden");
+        results.innerHTML = state.kbResults.map((result) => {
+          const meta = result.metadata || {};
+          const hasPii = meta.has_pii || /\[REDACTED_[A-Z]+\]/.test(result.content || "");
+          const score = Math.round((result.confidence || 0) * 100);
+          return `
+            <article class="kb-card">
+              <div class="kb-card-top">
+                <div>
+                  <h4 class="kb-card-title">${escapeHtml(result.source_reference || 'Unknown source')}</h4>
+                  <p class="kb-card-copy">${escapeHtml(result.content || '')}</p>
+                </div>
+                <span class="status-pill ${score >= 60 ? 'pass' : score >= 40 ? 'warn' : 'fail'}">${score}%</span>
+              </div>
+              <div class="kb-card-body">
+                <div class="kb-meta">
+                  <span class="chip"><span class="dot ok"></span>Record ${escapeHtml(meta.record_id || '-')}</span>
+                  <span class="chip"><span class="dot info"></span>Chunk ${escapeHtml(meta.chunk_index ?? 0)}</span>
+                  <span class="chip"><span class="dot warn"></span>v${escapeHtml(meta.version || '1.0')}</span>
+                  ${hasPii ? '<span class="chip"><span class="dot bad"></span>PII redacted</span>' : ''}
+                </div>
+                <div class="kb-foot">
+                  <span>Category: ${escapeHtml(meta.category || '-')}</span>
+                  <span>Confidence ${score}%</span>
+                </div>
+              </div>
+            </article>`;
+        }).join("");
+      };
+      const renderVerification = () => {
+        const body = el("verification-table");
+        if (!state.verificationRows.length) {
+          body.innerHTML = `
+            <tr>
+              <td colspan="5">
+                <div class="loading-lines" style="padding: 16px;">
+                  <div class="skeleton loading-line lg"></div>
+                  <div class="skeleton loading-line"></div>
+                  <div class="skeleton loading-line" style="width: 80%;"></div>
+                </div>
+              </td>
+            </tr>`;
+          el("verification-markdown").textContent = "Run verification to generate the assessment matrix.";
+          return;
+        }
+        body.innerHTML = state.verificationRows.map((row) => `
+          <tr>
+            <td class="mono">${escapeHtml(row.id)}</td>
+            <td>${escapeHtml(row.question)}</td>
+            <td>${escapeHtml(row.source)}</td>
+            <td>${escapeHtml(row.confidence)}</td>
+            <td><span class="status-pill ${row.status === 'PASS' ? 'pass' : row.status === 'WARN' ? 'warn' : 'fail'}">${escapeHtml(row.status)}</span></td>
+          </tr>`).join("");
+        el("verification-markdown").textContent = [
+          "| Query ID | User Question | Source Reference | Confidence Score | Retrieval Status |",
+          "| --- | --- | --- | ---: | --- |",
+          ...state.verificationRows.map((row) => `| ${row.id} | ${row.question.replaceAll("|", "\\|")} | ${String(row.source).replaceAll("|", "\\|")} | ${row.confidence} | ${row.status} |`),
+        ].join("\n");
+      };
+      const renderHealth = () => {
+        setStatus(el("status-voice"), state.voiceOnline, "Voice API", state.voiceOnline ? "online" : "offline");
+        setStatus(el("status-ws"), state.wsOnline, "WebSocket", state.wsOnline ? "connected" : "disconnected");
+        setStatus(el("status-kb"), state.voiceOnline, "Knowledge Base", state.voiceOnline ? "indexed" : "unavailable");
+        setStatus(el("voice-health"), state.voiceOnline, "Voice API", state.voiceOnline ? "online" : "offline");
+        setStatus(el("ws-health"), state.wsOnline, "Live WS", state.wsOnline ? "connected" : "offline");
+        setStatus(el("connection-chip"), state.wsOnline || state.voiceOnline, state.wsOnline ? "Live connected" : state.voiceOnline ? "Voice online" : "Offline", state.wsOnline ? "websocket open" : "waiting for backend");
+        el("indexed-docs").textContent = state.indexedDocs || "--";
+        el("health-meta").textContent = state.healthMeta || "Loading health…";
+        el("ws-label").textContent = state.wsOnline ? "connected" : "idle";
+        el("ws-summary").textContent = state.wsOnline ? `Connected to ${state.endpoints.ws}` : `Waiting for ${state.endpoints.ws}`;
+        el("health-summary").textContent = state.healthSummary || "Loading health summary…";
+      };
+      const updateSignals = (message, kind = "info") => {
+        state.signals = message;
+        el("signal-summary").textContent = message;
+        setCallMode(kind === "processing" ? "processing" : kind === "live" ? "live" : "idle");
+      };
+      const pushTurn = (speaker, text, note = "") => {
+        state.turns.push({ speaker, text, note, time: nowTime() });
+        if (state.turns.length > 100) state.turns.shift();
+        renderTranscript();
+        if (/human|transfer|manager|specialist|escalat/i.test(text)) {
+          markHandOff("Human transfer trigger detected. Escalation banner activated.");
+        }
+        if (speaker === "customer") {
+          updateSignals("Customer turn captured.", "live");
+        } else {
+          updateSignals("Agent turn captured.", "processing");
+        }
+      };
+      const pushNudge = (payload) => {
+        const latency = payload.latency_ms || {};
+        const total = Number(latency.total || 0);
+        const extraction = Number(latency.extraction || 0);
+        state.nudges.push({
+          category: payload.category || "unknown",
+          nudge_text: payload.nudge_text || "Action required.",
+          confidence: Number(payload.confidence || 0),
+          latency: { total: Math.round(total), extraction: Math.round(extraction) },
+          cooldown: Math.max(0, Math.ceil((state.cooldowns[payload.category]?.until - Date.now()) / 1000) || 0),
+        });
+        if (state.nudges.length > 40) state.nudges.shift();
+        if (total) state.latencies.push(total);
+        if (state.latencies.length > 120) state.latencies.shift();
+        state.cooldowns[payload.category] = { until: Date.now() + 15000 };
+        renderNudges();
+        renderLatency();
+        renderCooldownGrid();
+        updateSignals(`${payload.category} detected at ${Math.round((payload.confidence || 0) * 100)}% confidence`, "processing");
+        if (payload.category === "frustration_risk" || payload.category === "compliance_gap") {
+          markHandOff("The latest signal recommends a human transfer.");
+        }
+        showToast("Live nudge detected", payload.nudge_text || payload.category, payload.category === "frustration_risk" ? "error" : "warning");
+      };
+      const openWebSocket = () => {
+        try {
+          if (state.websocket && (state.websocket.readyState === WebSocket.OPEN || state.websocket.readyState === WebSocket.CONNECTING)) {
+            return;
+          }
+          if (state.websocket) {
+            try { state.websocket.close(); } catch (_) {}
+          }
+          state.websocket = new WebSocket(state.endpoints.ws);
+          state.websocket.onopen = () => {
+            state.wsOnline = true;
+            state.reconnectAttempts = 0;
+            state.heartbeatAt = Date.now();
+            renderHealth();
+            updateSignals("WebSocket connected and ready.", "live");
+            showToast("WebSocket connected", "Live nudge streaming is ready.");
+          };
+          state.websocket.onmessage = (event) => {
+            let payload;
+            try { payload = JSON.parse(event.data); } catch (_) { payload = { type: "raw", raw: event.data }; }
+            if (payload.type === "heartbeat") {
+              state.heartbeatAt = Date.now();
+              state.wsOnline = true;
+              el("ws-summary").textContent = `Heartbeat received · ${payload.active_connections || 0} active`;
+              return;
+            }
+            if (payload.type === "nudge" || payload.category) {
+              pushNudge(payload);
+            }
+          };
+          state.websocket.onerror = () => {
+            state.wsOnline = false;
+            renderHealth();
+            showToast("WebSocket error", "The live connection needs a reconnect.", "warning");
+          };
+          state.websocket.onclose = () => {
+            state.wsOnline = false;
+            renderHealth();
+            scheduleReconnect();
+          };
+        } catch (error) {
+          state.wsOnline = false;
+          renderHealth();
+          showToast("WebSocket unavailable", String(error.message || error), "error");
+        }
+      };
+      const scheduleReconnect = () => {
+        if (state.reconnectTimer) return;
+        if (state.reconnectAttempts >= 3) {
+          el("ws-summary").textContent = "WebSocket unavailable. Use Reconnect to retry manually.";
+          return;
+        }
+        state.reconnectAttempts += 1;
+        const delay = Math.min(8000, 800 * Math.max(1, state.reconnectAttempts));
+        state.reconnectTimer = window.setTimeout(() => {
+          state.reconnectTimer = null;
+          openWebSocket();
+        }, delay);
+      };
+      const closeWebSocket = () => {
+        if (state.websocket) {
+          try { state.websocket.close(); } catch (_) {}
+        }
+        state.websocket = null;
+        state.wsOnline = false;
+        renderHealth();
+      };
+      const fetchJson = async (url, options = {}) => {
+        const response = await fetch(url, options);
+        let payload = {};
+        try {
+          payload = await response.json();
+        } catch (_) {
+          payload = {};
+        }
+        if (!response.ok) {
+          const message = payload?.detail || payload?.message || `Request failed (${response.status})`;
+          throw new Error(message);
+        }
+        return payload;
+      };
+      const refreshHealth = async () => {
+        el("health-meta").textContent = "Refreshing health…";
+        try {
+          const voice = await fetchJson(`${state.endpoints.voice}/health`);
+          state.voiceOnline = true;
+          state.indexedDocs = voice.documents_indexed ?? voice.database?.indexed_documents ?? voice.database?.document_count ?? 0;
+          state.healthMeta = `${voice.environment || "development"} · ${voice.version || "v1.0.0"} · ${voice.api_version || "v1"}`;
+          state.healthSummary = JSON.stringify(voice, null, 2);
+          el("latency-p50").textContent = el("latency-p50").textContent || "--";
+          el("latency-p95").textContent = el("latency-p95").textContent || "--";
+        } catch (error) {
+          state.voiceOnline = false;
+          state.healthMeta = `Voice API unavailable · ${error.message}`;
+          state.healthSummary = `{"status":"offline","error":"${error.message}"}`;
+          showToast("Voice API unavailable", error.message, "warning");
+        }
+        try {
+          const wsHealth = await fetchJson(state.endpoints.wsHealth);
+          state.wsOnline = true;
+          state.healthSummary = JSON.stringify({ voice: state.healthMeta, websocket: wsHealth }, null, 2);
+          el("ws-summary").textContent = `${wsHealth.websocket_path || "/ws/live-call-stream"} · ${wsHealth.active_connections || 0} active connections`;
+        } catch (error) {
+          state.wsOnline = false;
+          el("ws-summary").textContent = `Waiting for ${state.endpoints.ws}`;
+        }
+        renderHealth();
+        renderCooldownGrid();
+        renderLatency();
+        el("cooldown-global").textContent = `${getCooldownSeconds() || 15}s`;
+      };
+      const searchKnowledgeBase = async (query) => {
+        const trimmed = query.trim();
+        if (!trimmed) {
+          state.kbResults = [];
+          state.kbStatus = "Idle";
+          el("voice-response-preview").textContent = "Ask the KB search field to generate a grounded response preview.";
+          renderKBResults();
+          return;
+        }
+        state.kbStatus = "Retrieving…";
+        el("kb-status").textContent = state.kbStatus;
+        el("kb-empty").classList.add("hidden");
+        el("kb-results").classList.remove("hidden");
+        el("kb-results").innerHTML = `
+          <article class="kb-card">
+            <div class="kb-card-top">
+              <div class="loading-lines" style="width: 100%;">
+                <div class="skeleton loading-line lg"></div>
+                <div class="skeleton loading-line" style="width: 88%;"></div>
+                <div class="skeleton loading-line" style="width: 66%;"></div>
+              </div>
+            </div>
+            <div class="kb-card-body">
+              <div class="skeleton loading-line" style="height: 52px; border-radius: 16px;"></div>
+            </div>
+          </article>`;
+        try {
+          const response = await fetchJson(`${state.endpoints.voice}/voice/rag-tool`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question: trimmed }),
+          });
+          const contexts = Array.isArray(response.retrieved_contexts) ? response.retrieved_contexts : [];
+          state.kbResults = contexts;
+          state.kbStatus = response.grounding === "verified" ? `Verified confidence ${Math.round((response.confidence || 0) * 100)}%` : "Fallback returned";
+          el("voice-response-preview").textContent = response.response_text || "";
+          if (response.grounding !== "verified") {
+            markHandOff("The knowledge base returned a safe fallback. Transfer to a human agent.");
+          } else {
+            clearHandOff();
+          }
+          showToast("Knowledge base search complete", state.kbStatus);
+        } catch (error) {
+          state.kbResults = [];
+          state.kbStatus = "Error";
+          el("voice-response-preview").textContent = `Request failed: ${error.message}`;
+          showToast("Knowledge base search failed", error.message, "error");
+        }
+        el("kb-status").textContent = state.kbStatus;
+        renderKBResults();
+      };
+      const runVerification = async () => {
+        const rows = [];
+        el("verification-table").innerHTML = `
+          <tr><td colspan="5"><div class="loading-lines" style="padding: 16px;"><div class="skeleton loading-line lg"></div><div class="skeleton loading-line"></div><div class="skeleton loading-line" style="width: 84%;"></div></div></td></tr>`;
+        for (const query of benchmarkQueries) {
+          try {
+            const response = await fetchJson(`${state.endpoints.voice}/voice/rag-tool`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ question: query.question }),
+            });
+            const contexts = Array.isArray(response.retrieved_contexts) ? response.retrieved_contexts : [];
+            const source = contexts[0]?.source_reference || response.source_reference || "-";
+            const confidence = Math.round((response.confidence || 0) * 100);
+            const pass = query.id === "Q4" ? response.grounding === "fallback" : response.grounding === "verified" && confidence >= 40;
+            rows.push({
+              id: query.id,
+              question: query.question,
+              source,
+              confidence: `${confidence}%`,
+              status: pass ? "PASS" : "WARN",
+            });
+          } catch (error) {
+            rows.push({ id: query.id, question: query.question, source: "Error", confidence: "0%", status: "FAIL" });
+          }
+        }
+        state.verificationRows = rows;
+        renderVerification();
+        showToast("Verification matrix updated", "The five benchmark queries were executed against the seeded database.");
+      };
+      const sendTurn = async (speaker, text) => {
+        const message = text.trim();
+        if (!message) return;
+        pushTurn(speaker, message);
+        clearHandOff();
+        renderWave(el("dialer-wave"), speaker === "agent" ? "processing" : "live");
+        if (state.websocket && state.websocket.readyState === WebSocket.OPEN) {
+          try {
+            state.websocket.send(JSON.stringify({ speaker, text: message }));
+            state.wsOnline = true;
+          } catch (error) {
+            showToast("WebSocket send failed", error.message, "warning");
+          }
+        } else {
+          showToast("Offline delivery", "The turn was staged locally because the websocket is not connected.", "warning");
+        }
+        renderHealth();
+        el("turn-input").value = "";
+      };
+      const replayDemo = async () => {
+        if (state.demoRunning) return;
+        state.demoRunning = true;
+        showToast("Demo replay started", "Streaming a scripted call to stress the websocket.");
+        const conversation = [
+          ["customer", "I just bought a new vehicle and a small property."],
+          ["agent", "I can walk you through the policy options and APR disclosures."],
+          ["customer", "I am frustrated with the wait and I may cancel if this continues."],
+          ["agent", "Let me connect you to a specialist and review the coverage details."],
+        ];
+        for (const [speaker, text] of conversation) {
+          await new Promise((resolve) => setTimeout(resolve, 1100));
+          await sendTurn(speaker, text);
+        }
+        state.demoRunning = false;
+        showToast("Demo replay finished", "The live feed and nudge cards should now be populated.");
+      };
+      const clearLive = () => {
+        state.turns = [];
+        state.nudges = [];
+        state.latencies = [];
+        state.cooldowns = {};
+        state.signals = "Waiting for live turns.";
+        clearHandOff();
+        renderTranscript();
+        renderNudges();
+        renderLatency();
+        renderCooldownGrid();
+        updateSignals(state.signals, "idle");
+        el("turn-input").value = "";
+        showToast("Live feed cleared", "Transcript and nudge cards were reset.");
+      };
+      const clearCall = () => {
+        state.turns = [];
+        state.signals = "Waiting for live turns.";
+        el("turn-input").value = "";
+        clearHandOff();
+        renderTranscript();
+        updateSignals(state.signals, "idle");
+        showToast("Dialer cleared", "The call composer was reset.");
+      };
+      const connectWs = () => {
+        openWebSocket();
+        showToast("Connecting websocket", "Attempting to open the live call stream.");
+      };
+      const updateCooldownTicker = () => {
+        const remaining = getCooldownSeconds();
+        if (remaining > 0) {
+          el("cooldown-global").textContent = `${remaining}s`;
+          state.cooldowns.__global = { until: Date.now() + remaining * 1000 };
+        } else {
+          el("cooldown-global").textContent = "15s";
+        }
+        renderCooldownGrid();
+      };
+      const applyPersona = (name) => {
+        state.selectedPersona = name;
+        renderPersonaDetails();
+        renderPersonaGrid();
+        updateSignals(`${name} persona selected`, "idle");
+      };
+      const initPersonaGrid = () => {
+        renderPersonaGrid();
+        renderPersonaDetails();
+        $all(".persona-card").forEach((button) => {
+          button.addEventListener("click", () => applyPersona(button.dataset.persona));
+        });
+      };
+      const bindEvents = () => {
+        el("theme-toggle").addEventListener("click", toggleTheme);
+        el("mobile-theme-btn").addEventListener("click", toggleTheme);
+        el("sidebar-toggle").addEventListener("click", toggleSidebar);
+        el("mobile-menu-btn").addEventListener("click", openSidebar);
+        el("sidebar-overlay").addEventListener("click", closeSidebar);
+        el("health-refresh-btn").addEventListener("click", refreshHealth);
+        el("mobile-refresh-btn").addEventListener("click", refreshHealth);
+        el("connect-ws-btn").addEventListener("click", connectWs);
+        el("reconnect-btn").addEventListener("click", () => { closeWebSocket(); openWebSocket(); showToast("Reconnecting websocket", "The live stream is being reopened."); });
+        el("clear-live-btn").addEventListener("click", clearLive);
+        el("demo-replay-btn").addEventListener("click", replayDemo);
+        el("simulate-call-btn").addEventListener("click", replayDemo);
+        el("clear-call-btn").addEventListener("click", clearCall);
+        el("kb-search-btn").addEventListener("click", () => searchKnowledgeBase(el("kb-query").value));
+        el("kb-clear-btn").addEventListener("click", () => { el("kb-query").value = ""; state.kbResults = []; state.kbStatus = "Idle"; renderKBResults(); el("voice-response-preview").textContent = "Ask the KB search field to generate a grounded response preview."; showToast("Search cleared", "The knowledge base inspector was reset."); });
+        el("run-verification-btn").addEventListener("click", runVerification);
+        el("send-turn-btn").addEventListener("click", () => sendTurn(state.selectedPersona === "Ana" ? "agent" : "customer", el("turn-input").value));
+        el("kb-query").addEventListener("keydown", (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            searchKnowledgeBase(event.currentTarget.value);
+          }
+        });
+        el("turn-input").addEventListener("keydown", (event) => {
+          if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+            event.preventDefault();
+            sendTurn(state.selectedPersona === "Ana" ? "agent" : "customer", event.currentTarget.value);
+          }
+        });
+        $all(".nav-item[data-target]").forEach((item) => {
+          item.addEventListener("click", () => setActiveSection(item.dataset.target));
+        });
+        $all("[data-copy-target]").forEach((button) => {
+          button.addEventListener("click", async () => {
+            const target = el(button.dataset.copyTarget);
+            if (!target) return;
+            try {
+              await navigator.clipboard.writeText(target.textContent || target.innerText || "");
+              showToast("Copied", `${button.dataset.copyTarget} copied to clipboard.`);
+            } catch (error) {
+              showToast("Copy failed", "Clipboard permissions were unavailable.", "error");
+            }
+          });
+        });
+      };
+      const autoRefresh = () => {
+        window.setInterval(() => {
+          updateCooldownTicker();
+          renderLatency();
+          if (state.wsOnline && state.websocket?.readyState === WebSocket.OPEN) {
+            el("ws-label").textContent = "live";
+          }
+          if (state.heartbeatAt && Date.now() - state.heartbeatAt > 35000) {
+            state.wsOnline = false;
+            renderHealth();
+          }
+        }, 1000);
+      };
+      const initialize = async () => {
+        document.documentElement.setAttribute("data-theme", state.theme);
+        if (state.theme === "light") document.body.dataset.theme = "light";
+        setSidebarCollapsed(state.sidebarCollapsed);
+        renderTranscript();
+        renderNudges();
+        renderCooldownGrid();
+        renderLatency();
+        renderVerification();
+        renderHealth();
+        initPersonaGrid();
+        bindEvents();
+        openWebSocket();
+        await refreshHealth();
+        autoRefresh();
+        showToast("Dashboard ready", "The premium enterprise interface has loaded.");
+      };
+      window.addEventListener("beforeunload", () => {
+        closeWebSocket();
+        if (state.reconnectTimer) window.clearTimeout(state.reconnectTimer);
+      });
+      initialize();
+    })();
+  </script>
+</body>
+</html>
