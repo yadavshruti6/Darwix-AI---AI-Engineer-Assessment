@@ -1248,6 +1248,10 @@
       .card-header, .panel-header { align-items: flex-start; }
       .search-actions { width: 100%; }
       .search-actions .button { flex: 1 1 auto; }
+      /* The retrieval table has 448px of fixed-width columns; let it scroll
+         inside its card on narrow screens instead of being clipped. */
+      .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .table-wrap table { min-width: 560px; }
     }
   </style>
 </head>
