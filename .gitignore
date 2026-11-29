@@ -1,0 +1,12 @@
+# Environment variables — never commit real secrets.
+# NOTE: a .env file is currently tracked in this repo (placeholder values
+# only). Untrack it at push time with: git rm --cached .env
+# (.env.example stays tracked as the template.)
+.env
+.env.local
+
+# Python bytecode — compiled files can embed defaults; never track them.
+# NOTE: __pycache__/ is currently tracked. Untrack it at push time with:
+# git rm -r --cached __pycache__ q1_voice_agent/__pycache__ q2_knowledge_base/__pycache__ q3_multilingual_bots/__pycache__ q4_realtime_nudges/__pycache__
+__pycache__/
+*.pyc
