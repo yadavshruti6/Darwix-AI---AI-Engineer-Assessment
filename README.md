@@ -1,402 +1,63 @@
-# 🚀 Darwix AI — Enterprise Voice AI & RAG Platform
+# Darwix AI — AI Engineer Assessment
 
-<p align="center">
+Assessment submission: a FastAPI voice-agent and retrieval demo built for the Darwix AI Engineer assessment. It covers four assessment questions — a knowledge-grounded voice agent, a knowledge-base engine, multilingual voice bots, and realtime call insights — with a small HTML dashboard.
 
-![Python](https://img.shields.io/badge/Python-3.10-blue?style=for-the-badge&logo=python)
-![FastAPI](https://img.shields.io/badge/FastAPI-Production-009688?style=for-the-badge&logo=fastapi)
-![ChromaDB](https://img.shields.io/badge/ChromaDB-VectorDB-orange?style=for-the-badge)
-![RAG](https://img.shields.io/badge/RAG-Grounded_AI-success?style=for-the-badge)
-![WebSocket](https://img.shields.io/badge/WebSocket-Realtime-blueviolet?style=for-the-badge)
-![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1-green?style=for-the-badge)
+## Status
 
-</p>
+**Assessment submission, not a production system.** The "enterprise-grade / production-ready" wording in earlier versions of this README overstated it. There is no authentication, no deployment, and no CI. The retrieval is grounded in a small local knowledge base; results are only as good as that data.
 
----
+## What It Does
 
-# 🌟 AI Engineer Assessment Submission
+| Module | Contents |
+|--------|----------|
+| Q1 — Knowledge-grounded voice agent | FastAPI webhook server (`q1_voice_agent/webhook_server.py`): grounded responses, confidence scoring, human escalation, out-of-scope detection, safe fallbacks |
+| Q2 — Knowledge base | ChromaDB vector store with metadata indexing, chunking, duplicate removal, semantic retrieval (`q2_knowledge_base/kb_engine.py`, `test_retrieval.py`) |
+| Q3 — Multilingual voice bots | Prompt packs for Philippines (Taglish) and Indonesia (Bahasa Indonesia) voice flows (`q3_multilingual_bots/`) |
+| Q4 — Realtime insights | WebSocket nudge server and a call simulator (`q4_realtime_nudges/`) |
 
-An enterprise-grade AI platform demonstrating **Grounded Retrieval-Augmented Generation (RAG)**, **Knowledge-Grounded Voice Agents**, **Multilingual Financial Voice Bots**, **Realtime AI Call Insights**, and an **Enterprise Operations Dashboard**.
+## Tech Stack
 
-Designed with production-oriented architecture focusing on:
+- Python, FastAPI, Uvicorn, WebSockets
+- ChromaDB (local vector store), local embeddings
+- Deepgram Nova-2 (voice, via webhook API)
+- HTML / CSS / JavaScript dashboard (`dashboard.html`)
+- pytest (`q2_knowledge_base/test_retrieval.py`)
 
-- ✅ Reliable Grounded AI Responses
-- ✅ Enterprise Knowledge Retrieval
-- ✅ Multilingual Voice Intelligence
-- ✅ Realtime Agent Assistance
-- ✅ Human Escalation
-- ✅ Production-ready APIs
-- ✅ Confidence-based Retrieval
-- ✅ Source Attribution
-
----
-
-# 🎯 Assessment Coverage
-
-| Module | Status |
-|---------|--------|
-| ✅ Question 1 | Knowledge Grounded Voice Agent |
-| ✅ Question 2 | Production Ready Knowledge Base |
-| ✅ Question 3 | Native Language Voice Bots |
-| ✅ Question 4 | Realtime AI Insights & Nudges |
-
----
-
-# ✨ Recruiter Highlights
-
-✔ Enterprise-grade FastAPI architecture
-
-✔ Grounded Retrieval-Augmented Generation (RAG)
-
-✔ ChromaDB Vector Search
-
-✔ Metadata-driven Retrieval
-
-✔ Confidence Threshold Validation
-
-✔ Human Escalation
-
-✔ Swagger API Documentation
-
-✔ Realtime WebSocket Pipeline
-
-✔ Live AI Dashboard
-
-✔ Philippines (Taglish) Voice Bot
-
-✔ Indonesia (Bahasa Indonesia) Voice Bot
-
-✔ Production-ready Repository Structure
-
-✔ Source Referenced Responses
-
-✔ Safe Fallbacks
-
-✔ PII-aware Metadata
-
----
-
-# 📸 Application Preview
-
-## 🖥 Enterprise Dashboard
-
-<p align="center">
-  <img src="./assets/dashboard-overview.png" width="100%">
-</p>
-
----
-
-## 🎙 Voice Intelligence Dashboard
-
-<p align="center">
-  <img src="./assets/voice-dashboard.png" width="100%">
-</p>
-
----
-
-## ⚡ Realtime AI Insights
-
-<p align="center">
-  <img src="./assets/realtime-insights.png" width="100%">
-</p>
-
----
-
-## 📚 Knowledge Base & RAG Inspector
-
-<p align="center">
-  <img src="./assets/rag-inspector.png" width="100%">
-</p>
-
----
-
-## 📊 Retrieval Benchmark Matrix
-
-<p align="center">
-  <img src="./assets/benchmark-matrix.png" width="100%">
-</p>
-
----
-
-## 🧪 Grounded RAG Response
-
-<p align="center">
-  <img src="./assets/rag-response.png" width="100%">
-</p>
-
----
-
-## ❤️ System Health Endpoint
-
-Health endpoint displaying indexed documents, embedding model, API version, uptime, and system configuration.
-
-![Health Endpoint](assets/health-endpoint.png)
----
-
-# 🏗 System Architecture
+## Project Structure
 
 ```text
-                         Customer
-
-                             │
-
-                             ▼
-
-                  Voice Platform / Web Client
-
-                             │
-
-                             ▼
-
-               FastAPI Voice Agent (Question 1)
-
-                             │
-
-            ┌────────────────┴───────────────┐
-
-            ▼                                ▼
-
-   Knowledge Base Engine               Live Signal Engine
-
-      (Question 2)                     (Question 4)
-
-            │                                │
-
-            ▼                                ▼
-
-     ChromaDB Vector DB             Realtime Nudge Generator
-
-            │                                │
-
-            └──────────────┬─────────────────┘
-
-                           ▼
-
-                  Enterprise Dashboard
-
-```
-
----
-
-# 🚀 Features
-
-## 🎙 Knowledge Grounded Voice Agent
-
-- FastAPI Voice Webhook
-- Voice API
-- Grounded Responses
-- Confidence Scoring
-- Human Escalation
-- Out-of-Scope Detection
-- Swagger Documentation
-- Source Referencing
-- Safe Fallback Logic
-
----
-
-## 📚 Production Knowledge Base
-
-- ChromaDB Vector Database
-- Metadata Indexing
-- Duplicate Removal
-- Chunking Strategy
-- Source Tracking
-- Versioning
-- PII Metadata
-- Semantic Retrieval
-- Confidence Ranking
-
----
-
-## 🌍 Multilingual Voice Bots
-
-### 🇵🇭 Philippines (Ana)
-
-- English
-- Filipino
-- Taglish
-- po / opo support
-- Insurance Terminology
-- Bancassurance Flow
-
----
-
-### 🇮🇩 Indonesia (Budi)
-
-- Bahasa Indonesia
-- Colloquial Indonesian
-- Finance Terminology
-- Regional Accent Support
-- Consumer Finance Flow
-
----
-
-## ⚡ Realtime AI Insights
-
-- Compliance Gap Detection
-- Missed Cross Sell
-- Customer Frustration
-- Signal Prioritization
-- Cooldown Suppression
-- WebSocket Streaming
-- Live Dashboard Feed
-- Latency Tracking
-
----
-
-# 💻 Technology Stack
-
-## Backend
-
-- Python
-- FastAPI
-- Uvicorn
-- WebSockets
-
-## AI
-
-- Retrieval-Augmented Generation
-- ChromaDB
-- Local Embeddings
-- Metadata Ranking
-
-## Voice
-
-- Deepgram Nova-2
-- Webhook API
-
-## Frontend
-
-- HTML
-- CSS
-- JavaScript
-
-## Documentation
-
-- Swagger
-- OpenAPI 3.1
-
----
-
-# 📂 Project Structure
-
-```text
-darwix-ai-assessment
-
-│
-
-├── q1_voice_agent
-
-│      webhook_server.py
-
-│
-
-├── q2_knowledge_base
-
-│      kb_engine.py
-
-│      test_retrieval.py
-
-│
-
-├── q3_multilingual_bots
-
-│      prompts_ph.py
-
-│      prompts_id.py
-
-│
-
-├── q4_realtime_nudges
-
-│      live_nudges_server.py
-
-│      simulate_call.py
-
-│
-
+├── q1_voice_agent/        # webhook_server.py
+├── q2_knowledge_base/     # kb_engine.py, test_retrieval.py
+├── q3_multilingual_bots/  # prompts_ph.py, prompts_id.py
+├── q4_realtime_nudges/   # live_nudges_server.py, simulate_call.py
 ├── dashboard.html
-
+├── config.py
 ├── requirements.txt
-
-├── README.md
-
-└── config.py
+└── README.md
 ```
 
----
+## How to Run
 
-# 📈 Test Results
+```bash
+pip install -r requirements.txt
+cp .env.example .env   # add your API keys; never commit real keys
+uvicorn q1_voice_agent.webhook_server:app --reload
+```
 
-## Knowledge Base
+Run the knowledge-base tests:
 
-| Query | Result |
-|---------|---------|
-| Loan Eligibility | ✅ PASS |
-| Startup Qualification | ✅ PASS |
-| Required Documents | ✅ PASS |
-| Out-of-Scope Question | ✅ PASS |
-| Early Repayment | ✅ PASS |
+```bash
+pytest q2_knowledge_base/test_retrieval.py
+```
 
----
+Open `dashboard.html` in a browser for the dashboard views.
 
-## Voice Agent
+## Known Limitations
 
-✅ Grounded Responses
+- No authentication or role-based access.
+- Kubernetes, Redis, PostgreSQL, and Prometheus/Grafana are **not implemented** — they were listed earlier as future production improvements only.
+- The committed `chroma_db/` directory and `__pycache__/` files are local artefacts, not part of the deliverable.
 
-✅ Source Attribution
+## Author
 
-✅ Confidence Score
-
-✅ Human Escalation
-
-✅ Safe Fallback
-
----
-
-## Live Insights
-
-✅ Compliance Detection
-
-✅ Missed Cross Sell
-
-✅ Frustration Detection
-
-✅ Realtime Streaming
-
----
-
-# 🚀 Production Improvements
-
-- Docker
-- Kubernetes
-- Redis Cache
-- PostgreSQL Metadata
-- Authentication
-- Role Based Access
-- Prometheus
-- Grafana
-- CI/CD
-- Cloud Deployment
-- Streaming Embeddings
-- Automatic KB Updates
-
----
-
-# 🔒 Security
-
-- No hardcoded secrets
-- Environment variables supported
-- Confidence-based fallback
-- Source grounded responses
-- Metadata tracking
-- PII-aware records
-
----
-
-# 👨‍💻 Author
-
-**Shruti Yadav**
-
-AI Engineer Assessment Submission
-
-Built with **FastAPI • ChromaDB • RAG • WebSockets • Multilingual Voice AI**
+**Shruti Yadav** — B.Tech ECE, IIIT Kota (2027)
