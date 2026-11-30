@@ -4,9 +4,13 @@ Assessment submission: a FastAPI voice-agent and retrieval demo built for the Da
 
 ## Status
 
-**Assessment submission, not a production system.** The "enterprise-grade / production-ready" wording in earlier versions of this README overstated it. There is no authentication, no deployment, and no CI. The retrieval is grounded in a small local knowledge base; results are only as good as that data.
+**Assessment submission, not a production system.** There is no authentication, no deployment, and no CI. The retrieval is grounded in a small local knowledge base; results are only as good as that data.
 
-## What It Does
+> ⚠️ **Do not publicly expose as-is.** There is no authentication and CORS allows all origins, so anyone with the URL could reach the API. Keep it local, or add auth before any public exposure.
+
+Verified 30 Nov 2026: **7/7 pytest passing** and **5/5 retrieval checks passing**.
+
+## What it does
 
 | Module | Contents |
 |--------|----------|
@@ -15,7 +19,7 @@ Assessment submission: a FastAPI voice-agent and retrieval demo built for the Da
 | Q3 — Multilingual voice bots | Prompt packs for Philippines (Taglish) and Indonesia (Bahasa Indonesia) voice flows (`q3_multilingual_bots/`) |
 | Q4 — Realtime insights | WebSocket nudge server and a call simulator (`q4_realtime_nudges/`) |
 
-## Tech Stack
+## Tech stack
 
 - Python, FastAPI, Uvicorn, WebSockets
 - ChromaDB (local vector store), local embeddings
@@ -23,7 +27,7 @@ Assessment submission: a FastAPI voice-agent and retrieval demo built for the Da
 - HTML / CSS / JavaScript dashboard (`dashboard.html`)
 - pytest (`q2_knowledge_base/test_retrieval.py`)
 
-## Project Structure
+## Project structure
 
 ```text
 ├── q1_voice_agent/        # webhook_server.py
@@ -36,7 +40,7 @@ Assessment submission: a FastAPI voice-agent and retrieval demo built for the Da
 └── README.md
 ```
 
-## How to Run
+## How to run
 
 ```bash
 pip install -r requirements.txt
@@ -44,20 +48,24 @@ cp .env.example .env   # add your API keys; never commit real keys
 uvicorn q1_voice_agent.webhook_server:app --reload
 ```
 
-Run the knowledge-base tests:
-
-```bash
-pytest q2_knowledge_base/test_retrieval.py
-```
-
 Open `dashboard.html` in a browser for the dashboard views.
 
-## Known Limitations
+## Testing
+
+```bash
+python -m pytest -q                        # 7/7 passing (verified 30 Nov 2026)
+pytest q2_knowledge_base/test_retrieval.py  # 5/5 retrieval checks passing
+```
+
+## Known limitations
 
 - No authentication or role-based access.
 - Kubernetes, Redis, PostgreSQL, and Prometheus/Grafana are **not implemented** — they were listed earlier as future production improvements only.
 - The committed `chroma_db/` directory and `__pycache__/` files are local artefacts, not part of the deliverable.
+- This repo is intentionally **unlicenced** (assessment submission).
+
+---
 
 ## Author
 
-**Shruti Yadav** — B.Tech ECE, IIIT Kota (2027)
+Built by **Shruti Yadav** — B.Tech ECE, IIIT Kota (Class of 2027). [GitHub](https://github.com/yadavshruti6) · [LinkedIn](https://www.linkedin.com/in/shruti-yadav-57108a2a3/)
